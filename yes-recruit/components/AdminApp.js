@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CATEGORIES, FIELD_KINDS } from '@/lib/ads';
 import Responses from './Responses';
+import Notice from './Notice';
 import { appsScript } from '@/lib/appsScript';
 import { findDuplicatePairs } from '@/lib/similar';
 
@@ -60,9 +61,11 @@ export default function AdminApp({ appUrl: envUrl }) {
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={tab === 'resp'} onClick={() => setTab('resp')}>신청 현황{newCount > 0 && <span className="badge">{newCount}</span>}</button>
           <button role="tab" aria-selected={tab === 'ads'} onClick={() => setTab('ads')}>광고 관리</button>
+          <button role="tab" aria-selected={tab === 'notice'} onClick={() => setTab('notice')}>공지 보내기</button>
           <button role="tab" aria-selected={tab === 'import'} onClick={() => setTab('import')}>주보 연동</button>
         </div>
         {!ads ? <p className="muted">불러오는 중…</p>
+          : tab === 'notice' ? <Notice ads={formAds} byAd={byAd} mail={flags.mail} say={say} />
           : tab === 'resp' ? <Responses ads={formAds} byAd={byAd} onPatch={patch} onDelete={del} csvHref={(ad) => '/api/admin/export' + (ad && ad !== 'all' ? '?ad=' + ad : '')} />
           : tab === 'ads' ? <AdsTab ads={ads} reload={load} say={say} appUrl={appUrl} mail={flags.mail} ai={flags.ai} />
           : <><SyncPanel appUrl={appUrl} reload={load} say={say} /><ImportTab ai={flags.ai} existing={ads} reload={load} say={say} goAds={() => setTab('ads')} /></>}

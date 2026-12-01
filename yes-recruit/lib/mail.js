@@ -61,3 +61,18 @@ ${link ? `<tr><td style="padding:20px 26px 8px;"><a href="${esc(link)}" style="d
   if (bad) throw bad.reason;
   return true;
 }
+
+// 공지 메일 — 신청자 한 사람씩 따로 보냄 (다른 사람 주소가 보이지 않게)
+export async function sendNotice({ to, name, subject, message, adTitle }) {
+  const body = String(message).replace(/\{이름\}/g, name || '');
+  const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f4f4f1;font-family:-apple-system,'Apple SD Gothic Neo','Pretendard','Malgun Gothic',sans-serif;color:#112b32;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;">
+<tr><td style="height:5px;background:linear-gradient(90deg,#6cb8e6 25%,#f26544 25% 50%,#febc1e 50% 75%,#40b65a 75%);"></td></tr>
+<tr><td style="padding:26px 26px 4px;font-size:11px;letter-spacing:.14em;font-weight:700;color:#6d7478;">공지${adTitle ? ' · ' + esc(adTitle) : ''}</td></tr>
+<tr><td style="padding:4px 26px 12px;font-size:21px;font-weight:800;line-height:1.4;">${esc(subject)}</td></tr>
+<tr><td style="padding:0 26px 26px;font-size:15px;line-height:1.75;white-space:pre-wrap;border-top:2px solid #112b32;padding-top:16px;">${esc(body)}</td></tr>
+<tr><td style="padding:0 26px 24px;font-size:12px;color:#6d7478;">남가주 사랑의교회 YES 청년부 · 모집에 신청하셔서 보내 드리는 안내입니다.</td></tr>
+</table></td></tr></table></body></html>`;
+  await sendMail({ to, subject: `[YES] ${subject}`, html, text: `${subject}\n\n${body}\n\n— 남가주 사랑의교회 YES 청년부` });
+}
